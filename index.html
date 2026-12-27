@@ -1,0 +1,1514 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10151c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="data:," />
+    <title>מעקב שעות עבודה</title>
+    <style>
+      /* ---------- Palette & base ---------- */
+      :root {
+        color-scheme: light;
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #eef1f5;
+        --input-bg: #ffffff;
+        --ink: #17202a;
+        --muted: #5d6b7a;
+        --faint: #8a97a5;
+        --border: #dde3ea;
+        --accent: #0f766e;
+        --accent-ink: #0b5a54;
+        --accent-soft: #e0f2f0;
+        --green: #15803d;
+        --green-soft: #dcf2e3;
+        --red: #b91c1c;
+        --red-soft: #fbe3e1;
+        --amber: #92400e;
+        --amber-soft: #fdf0d5;
+        --blue-soft: #e1ecfb;
+        --blue-ink: #1d4e89;
+        --violet-soft: #ece5fb;
+        --violet-ink: #56348f;
+        --teal-soft: #d9f0ee;
+        --indigo-soft: #e3e8fd;
+        --rose-soft: #fbe4ec;
+        --weekend-bg: #f0f2f5;
+        --shadow: 0 1px 2px rgba(23, 32, 42, 0.05), 0 8px 24px rgba(23, 32, 42, 0.05);
+        --radius: 14px;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #10151c;
+        --surface: #171e28;
+        --surface-2: #1e2733;
+        --input-bg: #121922;
+        --ink: #e8eef4;
+        --muted: #a3b0bf;
+        --faint: #71808f;
+        --border: #2a3542;
+        --accent: #2dd4bf;
+        --accent-ink: #5eead4;
+        --accent-soft: #123a37;
+        --green: #4ade80;
+        --green-soft: #14301f;
+        --red: #f87171;
+        --red-soft: #3a1d1d;
+        --amber: #fbbf24;
+        --amber-soft: #382b10;
+        --blue-soft: #1b2c47;
+        --blue-ink: #93c5fd;
+        --violet-soft: #2b2145;
+        --violet-ink: #c4b5fd;
+        --teal-soft: #123330;
+        --indigo-soft: #232a4a;
+        --rose-soft: #3d1f2b;
+        --weekend-bg: #141a22;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; animation: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+      button, select, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button, select, input:not([type="checkbox"]) { min-height: 40px; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+      /* ---------- Toolbar ---------- */
+      .toolbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+        margin-bottom: 16px;
+      }
+      .cycle-nav { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; }
+      .cycle-title { min-width: 0; }
+      .cycle-title h1 { font-size: 22px; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+      .cycle-title p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+      .icon-btn {
+        width: 40px; height: 40px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 11px; color: var(--ink);
+      }
+      .icon-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+      .icon-btn svg { width: 19px; height: 19px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 0 15px; height: 40px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 11px; font-weight: 600; font-size: 14.5px;
+      }
+      .btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+      .btn svg { width: 17px; height: 17px; flex: none; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      [data-theme="dark"] .btn.primary { color: #06231f; }
+      .btn.primary:hover { color: #fff; filter: brightness(1.07); }
+      [data-theme="dark"] .btn.primary:hover { color: #06231f; }
+      .btn.danger:hover { border-color: var(--red); color: var(--red); }
+      .btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+
+      /* ---------- KPI cards ---------- */
+      .kpis {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-bottom: 12px;
+      }
+      .kpi {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 14px 15px 13px; min-width: 0;
+      }
+      .kpi .label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+      .kpi .value { font-size: 30px; font-weight: 750; line-height: 1.15; margin-top: 4px; letter-spacing: -0.02em; white-space: nowrap; }
+      .kpi .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+      /* Signed durations (-2:15) must keep their sign on the left inside RTL text. */
+      .kpi .value { direction: ltr; text-align: right; }
+      .stat .stat-value { direction: ltr; unicode-bidi: isolate; }
+      .kpi.balance.pos { background: var(--green-soft); border-color: transparent; }
+      .kpi.balance.pos .value { color: var(--green); }
+      .kpi.balance.neg { background: var(--red-soft); border-color: transparent; }
+      .kpi.balance.neg .value { color: var(--red); }
+      .kpi.balance .label, .kpi.balance .sub { color: inherit; opacity: 0.78; }
+
+      .progress-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 13px 15px; margin-bottom: 12px;
+      }
+      .progress-head { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+      .progress-head strong { color: var(--ink); }
+      .track { position: relative; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: visible; }
+      .fill { height: 100%; border-radius: 99px; background: var(--accent); width: 0%; transition: width 0.35s ease; max-width: 100%; }
+      .fill.behind { background: #d97706; }
+      .due-marker {
+        position: absolute; top: -3px; width: 2px; height: 16px;
+        background: var(--ink); opacity: 0.55; border-radius: 2px;
+      }
+      .helper {
+        border-radius: var(--radius); padding: 12px 15px; font-size: 14px; line-height: 1.55;
+        background: var(--accent-soft); color: var(--ink); margin-bottom: 16px;
+        border: 1px solid transparent;
+      }
+      .helper.warn { background: var(--amber-soft); }
+      .helper:empty { display: none; }
+      .helper strong { font-weight: 750; }
+
+      /* ---------- Settings & data panel ---------- */
+      .panel {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 18px; margin-bottom: 16px;
+      }
+      .panel[hidden] { display: none; }
+      .panel h2 { font-size: 16px; margin: 0 0 4px; }
+      .panel .hint { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; line-height: 1.5; }
+      .settings-grid {
+        display: grid; gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+      .field .help { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+      .field input {
+        width: 100%; padding: 0 12px; height: 42px; direction: ltr; text-align: right;
+        background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
+      }
+      .panel hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+      .data-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+      .weekly-note { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+      .weekly-note strong { color: var(--ink); }
+
+      /* ---------- Daily log ---------- */
+      .log-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .log-head, .row {
+        display: grid; align-items: center; gap: 10px;
+        grid-template-columns: 1.25fr 1.4fr 1.4fr 1.45fr 0.58fr 0.58fr 0.7fr 0.85fr;
+        padding: 10px 14px;
+      }
+      .log-head {
+        font-size: 12px; font-weight: 700; color: var(--muted);
+        border-bottom: 1px solid var(--border); background: var(--surface-2);
+        padding-top: 12px; padding-bottom: 12px;
+      }
+      .row { border-bottom: 1px solid var(--border); }
+      .row:last-child { border-bottom: none; }
+      .row.weekend-row { background: var(--weekend-bg); color: var(--muted); }
+      .row.paid-sick { background: var(--blue-soft); }
+      .row.paid-vacation { background: var(--amber-soft); }
+      .row.paid-team { background: var(--violet-soft); }
+      .row.paid-holiday { background: var(--teal-soft); }
+      .row.paid-full { background: var(--green-soft); }
+      .row.paid-wfh { background: var(--indigo-soft); }
+      .row.paid-shutdown { background: var(--rose-soft); }
+      .row.today-row { box-shadow: inset 0 0 0 2px var(--accent); }
+      .row.flash { animation: flash 1.6s ease; }
+      @keyframes flash {
+        0%, 55% { background: var(--accent-soft); }
+        100% { background: transparent; }
+      }
+      .date-cell { min-width: 0; display: flex; align-items: flex-start; gap: 6px; }
+      .date-main { min-width: 0; }
+      .weekday { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .date-sub { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+      .pill {
+        font-size: 10.5px; font-weight: 800;
+        padding: 2px 7px; border-radius: 99px; background: var(--accent); color: #fff; white-space: nowrap;
+      }
+      [data-theme="dark"] .pill { color: #06231f; }
+      .pill.warn { background: #d97706; color: #fff; }
+      .clear-day {
+        margin-inline-start: auto; flex: none; width: 32px; height: 32px; min-height: 32px;
+        border: none; background: transparent; border-radius: 8px;
+        color: var(--faint); font-size: 17px; line-height: 1; padding: 0;
+        display: none; align-items: center; justify-content: center;
+      }
+      .clear-day:hover { color: var(--red); background: var(--red-soft); }
+      .row.has-data .clear-day { display: inline-flex; }
+      .time-cell { display: flex; gap: 5px; align-items: center; min-width: 0; }
+      .time-cell label, .status-cell label, .stat .stat-label { display: none; }
+      .time-cell input[type="time"] {
+        flex: 1; min-width: 0; height: 40px; padding: 0 6px;
+        background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
+        font-size: 14.5px; direction: ltr; text-align: center;
+      }
+      .time-cell input:disabled { opacity: 0.45; }
+      .now-btn {
+        flex: none; min-width: 40px; height: 40px; min-height: 40px; padding: 0 6px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+        color: var(--muted); font-size: 12.5px; font-weight: 750;
+      }
+      .now-btn:hover { color: var(--accent-ink); border-color: var(--accent); }
+      .now-btn:disabled { opacity: 0.4; cursor: default; }
+      .status-cell select {
+        width: 100%; height: 40px; padding: 0 8px;
+        background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
+        font-size: 14px; font-weight: 600;
+      }
+      .stat { font-size: 14.5px; font-weight: 650; white-space: nowrap; }
+      .stat.muted { color: var(--faint); font-weight: 500; }
+      .diff-pos, .bal-pos { color: var(--green); }
+      .diff-neg, .bal-neg { color: var(--red); }
+      .target-line {
+        grid-column: 1 / -1; display: none;
+        font-size: 13.5px; line-height: 1.5; color: var(--accent-ink);
+        background: var(--accent-soft); border-radius: 9px; padding: 8px 11px;
+      }
+      .target-line.show { display: block; }
+      .target-line strong { font-weight: 800; }
+
+      .footer-note { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 16px 2px 0; }
+
+      /* ---------- Toast & modal ---------- */
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%) translateY(16px);
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--ink); color: var(--bg);
+        padding: 11px 18px; border-radius: 12px; font-size: 14px; font-weight: 600;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+        max-width: min(92vw, 480px); text-align: center; z-index: 50;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(10, 15, 22, 0.55);
+        display: none; align-items: center; justify-content: center;
+        padding: 20px; z-index: 60;
+      }
+      .modal-backdrop.show { display: flex; }
+      .modal {
+        background: var(--surface); color: var(--ink); border-radius: 16px;
+        padding: 22px; max-width: 420px; width: 100%; box-shadow: var(--shadow);
+      }
+      .modal h2 { margin: 0 0 8px; font-size: 18px; }
+      .modal p { margin: 0 0 18px; color: var(--muted); line-height: 1.55; font-size: 14.5px; }
+      .modal-actions { display: flex; gap: 9px; justify-content: flex-end; flex-wrap: wrap; }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 1020px) {
+        .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .kpi .value { font-size: 27px; }
+      }
+      @media (max-width: 860px) {
+        .log-head { display: none; }
+        .row {
+          display: block; padding: 13px 14px;
+        }
+        .date-cell { margin-bottom: 10px; }
+        .weekday { font-size: 15.5px; }
+        .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .time-cell { flex-wrap: wrap; }
+        .time-cell label, .status-cell label {
+          display: block; width: 100%; font-size: 12px; font-weight: 700;
+          color: var(--muted); margin-bottom: 2px;
+        }
+        .status-cell { margin-bottom: 11px; }
+        .status-cell select { height: 42px; }
+        .stats {
+          display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+          background: var(--surface-2); border-radius: 10px; padding: 9px 11px;
+        }
+        .row.weekend-row .stats, .row[class*="paid-"] .stats { background: rgba(127, 140, 155, 0.14); }
+        .stat { font-size: 15px; }
+        .stat .stat-label {
+          display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+          margin-bottom: 2px;
+        }
+        .target-line { margin-top: 10px; }
+      }
+      @media (min-width: 861px) {
+        /* On desktop the mobile grouping wrappers dissolve into the grid. */
+        .times, .stats { display: contents; }
+      }
+      @media (max-width: 640px) {
+        .wrap { padding: 14px 12px 36px; }
+        .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .kpi:last-child { grid-column: 1 / -1; }
+        .kpi .value { font-size: 25px; }
+        .cycle-title h1 { font-size: 19px; }
+        .toolbar .btn { padding: 0 12px; }
+        .toolbar .btn .btn-text-long { display: none; }
+      }
+    </style>
+      <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="מעקב שעות">
+    <link rel="apple-touch-icon" href="icon.svg">
+</head>
+  <body>
+    <main class="wrap">
+      <!-- Cycle navigation & actions -->
+      <div class="toolbar">
+        <div class="cycle-nav">
+          <button class="icon-btn" id="prevCycle" type="button" aria-label="המחזור הקודם">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
+          </button>
+          <div class="cycle-title">
+            <h1 id="cycleLabel">מחזור</h1>
+            <p id="cycleRange"></p>
+          </div>
+          <button class="icon-btn" id="nextCycle" type="button" aria-label="המחזור הבא">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
+          </button>
+        </div>
+        <button class="btn primary" id="todayBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+          היום
+        </button>
+        <button class="btn" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+          <span>הגדרות<span class="btn-text-long"> ונתונים</span></span>
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="החלפת מצב בהיר או כהה">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg>
+        </button>
+      </div>
+
+      <!-- Settings & data -->
+      <section class="panel" id="settingsPanel" hidden aria-label="הגדרות ונתונים">
+        <h2>הגדרות</h2>
+        <p class="hint">השינויים חלים מיד על כל המחזורים ונשמרים בדפדפן זה.</p>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="setSunWed">תקן ראשון–רביעי (נטו)</label>
+            <input id="setSunWed" type="text" inputmode="numeric" autocomplete="off" placeholder="8:36" />
+            <div class="help">שעות:דקות או שעות עשרוניות, למשל 8:36 או 8.6.</div>
+          </div>
+          <div class="field">
+            <label for="setThu">תקן יום חמישי (נטו)</label>
+            <input id="setThu" type="text" inputmode="numeric" autocomplete="off" placeholder="7:36" />
+            <div class="help">שעות:דקות או שעות עשרוניות, למשל 7:36 או 7.6.</div>
+          </div>
+          <div class="field">
+            <label for="setBreak">ניכוי הפסקה (דקות)</label>
+            <input id="setBreak" type="number" min="0" max="240" step="1" inputmode="numeric" />
+            <div class="help">מופחתת אוטומטית מכל יום עבודה.</div>
+          </div>
+          <div class="field">
+            <label for="setStartDay">יום תחילת המחזור</label>
+            <input id="setStartDay" type="number" min="1" max="28" step="1" inputmode="numeric" />
+            <div class="help">המחזור רץ מיום זה עד היום שלפניו בחודש הבא (21 = מה־21 עד ה־20).</div>
+          </div>
+        </div>
+        <p class="weekly-note" id="weeklyNote"></p>
+        <div class="data-actions" style="margin-top:12px">
+          <button class="btn" id="resetSettings" type="button">איפוס לברירת המחדל</button>
+        </div>
+        <hr />
+        <h2>גיבוי והעברה</h2>
+        <p class="hint">היומן נשמר בדפדפן זה בלבד (localStorage). מומלץ לייצא גיבוי JSON מדי פעם — הייבוא שלו משחזר את ההגדרות ואת כל הרשומות. ייצוא CSV שומר את המחזור המוצג כגיליון; ייבוא CSV ממזג את שורותיו ליומן.</p>
+        <div class="data-actions">
+          <button class="btn" id="exportJson" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4 19.5h16"/></svg>
+            ייצוא JSON
+          </button>
+          <button class="btn" id="exportCsv" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4 19.5h16"/></svg>
+            ייצוא CSV של המחזור
+          </button>
+          <button class="btn" id="importBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11M7.5 8 12 3.5 16.5 8M4 19.5h16"/></svg>
+            ייבוא JSON / CSV
+          </button>
+          <input id="importFile" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+          <button class="btn danger" id="clearData" type="button">מחיקת כל הנתונים</button>
+        </div>
+      </section>
+
+      <!-- KPI dashboard -->
+      <section class="kpis" aria-label="סיכום המחזור">
+        <div class="kpi">
+          <div class="label">תקן חודשי (נטו)</div>
+          <div class="value" id="kpiNorm">–</div>
+          <div class="sub" id="kpiNormSub"></div>
+        </div>
+        <div class="kpi">
+          <div class="label">שעות שנרשמו (נטו)</div>
+          <div class="value" id="kpiLogged">–</div>
+          <div class="sub" id="kpiLoggedSub"></div>
+        </div>
+        <div class="kpi balance" id="kpiBalanceCard">
+          <div class="label">מאזן מצטבר</div>
+          <div class="value" id="kpiBalance">–</div>
+          <div class="sub" id="kpiBalanceSub"></div>
+        </div>
+        <div class="kpi">
+          <div class="label">ימי עבודה שנותרו</div>
+          <div class="value" id="kpiRemaining">–</div>
+          <div class="sub" id="kpiRemainingSub"></div>
+        </div>
+        <div class="kpi">
+          <div class="label">ממוצע נדרש ליום שנותר</div>
+          <div class="value" id="kpiRequired">–</div>
+          <div class="sub" id="kpiRequiredSub"></div>
+        </div>
+      </section>
+
+      <div class="progress-card">
+        <div class="progress-head">
+          <span id="progressText"></span>
+          <span id="progressDue"></span>
+        </div>
+        <div class="track" role="progressbar" aria-label="התקדמות לעבר התקן החודשי" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+          <div class="fill" id="progressFill"></div>
+          <div class="due-marker" id="dueMarker" title="התקן המגיע עד היום"></div>
+        </div>
+      </div>
+
+      <div class="helper" id="helper" aria-live="polite"></div>
+
+      <!-- Daily log -->
+      <section class="log-card" aria-label="יומן יומי">
+        <div class="log-head" aria-hidden="true">
+          <span>תאריך</span><span>כניסה</span><span>יציאה</span><span>סטטוס</span>
+          <span>תקן</span><span>נטו</span><span>הפרש</span><span>מאזן</span>
+        </div>
+        <div id="rows"></div>
+      </section>
+
+      <p class="footer-note" id="footerNote"></p>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h2 id="modalTitle"></h2>
+        <p id="modalText"></p>
+        <div class="modal-actions">
+          <button class="btn" id="modalCancel" type="button">ביטול</button>
+          <button class="btn primary" id="modalConfirm" type="button">אישור</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Constants & state ================= */
+      var STORAGE_KEY = "work-hours-tracker-v1";
+      var DEFAULT_SETTINGS = {
+        sunWedNormMin: 516, /* 8:36 net */
+        thuNormMin: 456,    /* 7:36 net */
+        breakMin: 39,
+        cycleStartDay: 21
+      };
+      var STATUSES = [
+        { value: "worked",   label: "יום עבודה" },
+        { value: "full",     label: "יום מלא" },
+        { value: "wfh",      label: "עבודה מהבית" },
+        { value: "vacation", label: "חופש" },
+        { value: "holiday",  label: "חג" },
+        { value: "shutdown", label: "יום השבתה" },
+        { value: "sick",     label: "יום מחלה" },
+        { value: "team",     label: "יום צוות / כיף" },
+        { value: "weekend",  label: "סוף שבוע" }
+      ];
+      /* Every status here counts as a full standard net day for that weekday
+         (8:36 Sun-Wed, 7:36 Thu, diff 0) - the difference is only the marking.
+         That includes a plain full day and working from home, not just
+         paid absences like vacation, holiday and shutdown. */
+      var FULL_DAY_STATUSES = {
+        full: true, wfh: true, vacation: true, holiday: true,
+        shutdown: true, sick: true, team: true
+      };
+      var WEEKDAYS = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "שבת"];
+      var WEEKDAYS_SHORT = ["יום א׳", "יום ב׳", "יום ג׳", "יום ד׳", "יום ה׳", "יום ו׳", "שבת"];
+      var MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני",
+                    "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+      var MONTHS_SHORT = ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני",
+                          "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"];
+
+      var state = loadState();
+      var view = currentCycleLabel(); /* { year, month } of the cycle's label month */
+      var lastComputed = null;        /* cache of the latest calculation pass */
+      var modalCallback = null;
+
+      /* ================= Small helpers ================= */
+      function $(id) { return document.getElementById(id); }
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function parseKey(key) {
+        var p = key.split("-");
+        return new Date(+p[0], +p[1] - 1, +p[2]);
+      }
+      function todayDate() {
+        var now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+      function addDays(d, n) {
+        var copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        copy.setDate(copy.getDate() + n);
+        return copy;
+      }
+      function isWorkday(d) { return d.getDay() >= 0 && d.getDay() <= 4; } /* Sun–Thu */
+      function isWeekendDay(d) { return d.getDay() === 5 || d.getDay() === 6; } /* Fri–Sat */
+
+      /* Format a duration in minutes as h:mm, optionally signed (+1:05 / -2:15). */
+      function fmtDur(min, signed) {
+        var rounded = Math.round(min);
+        var sign = "";
+        if (rounded < 0) sign = "-";
+        else if (signed && rounded > 0) sign = "+";
+        var abs = Math.abs(rounded);
+        return sign + Math.floor(abs / 60) + ":" + pad(abs % 60);
+      }
+      function fmtDecimalHours(min) { return (min / 60).toFixed(2) + " ש׳"; }
+      function timeToMin(t) {
+        if (!/^\d{1,2}:\d{2}$/.test(t || "")) return null;
+        var p = t.split(":");
+        var h = +p[0], m = +p[1];
+        if (h > 23 || m > 59) return null;
+        return h * 60 + m;
+      }
+      /* Minutes-of-day (may exceed 24h) -> "17:15" plus " (+1d)" when past midnight. */
+      function minToTimeLabel(min) {
+        var days = Math.floor(min / 1440);
+        var within = min - days * 1440;
+        var label = pad(Math.floor(within / 60)) + ":" + pad(within % 60);
+        if (days > 0) label += " (למחרת)";
+        return label;
+      }
+      /* Accept "8:36", "8.6" or "8" as a duration in minutes. */
+      function parseDurationInput(text) {
+        var t = String(text || "").trim();
+        var colon = t.match(/^(\d{1,3}):([0-5]?\d)$/);
+        if (colon) return (+colon[1]) * 60 + (+colon[2]);
+        if (/^\d+(\.\d+)?$/.test(t)) return Math.round(parseFloat(t) * 60);
+        return null;
+      }
+      function formatDateShort(d) {
+        return WEEKDAYS[d.getDay()] + ", " + d.getDate() + " ב" + MONTHS[d.getMonth()];
+      }
+
+      /* ================= Persistence (localStorage) ================= */
+      function sanitizeSettings(raw) {
+        var s = {
+          sunWedNormMin: DEFAULT_SETTINGS.sunWedNormMin,
+          thuNormMin: DEFAULT_SETTINGS.thuNormMin,
+          breakMin: DEFAULT_SETTINGS.breakMin,
+          cycleStartDay: DEFAULT_SETTINGS.cycleStartDay
+        };
+        if (raw && typeof raw === "object") {
+          if (isFinite(raw.sunWedNormMin) && raw.sunWedNormMin >= 0 && raw.sunWedNormMin <= 1440)
+            s.sunWedNormMin = Math.round(raw.sunWedNormMin);
+          if (isFinite(raw.thuNormMin) && raw.thuNormMin >= 0 && raw.thuNormMin <= 1440)
+            s.thuNormMin = Math.round(raw.thuNormMin);
+          if (isFinite(raw.breakMin) && raw.breakMin >= 0 && raw.breakMin <= 240)
+            s.breakMin = Math.round(raw.breakMin);
+          if (isFinite(raw.cycleStartDay) && raw.cycleStartDay >= 1 && raw.cycleStartDay <= 28)
+            s.cycleStartDay = Math.round(raw.cycleStartDay);
+        }
+        return s;
+      }
+      function sanitizeEntry(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        var validStatus = STATUSES.some(function (s) { return s.value === raw.status; });
+        var entry = {
+          entry: timeToMin(raw.entry) !== null ? pad(Math.floor(timeToMin(raw.entry) / 60)) + ":" + pad(timeToMin(raw.entry) % 60) : "",
+          exit: timeToMin(raw.exit) !== null ? pad(Math.floor(timeToMin(raw.exit) / 60)) + ":" + pad(timeToMin(raw.exit) % 60) : "",
+          status: validStatus ? raw.status : "worked"
+        };
+        return entry;
+      }
+      function sanitizeEntries(raw) {
+        var out = {};
+        if (raw && typeof raw === "object") {
+          Object.keys(raw).forEach(function (key) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+            var d = parseKey(key);
+            if (dateKey(d) !== key) return; /* reject impossible dates */
+            var e = sanitizeEntry(raw[key]);
+            if (e) out[key] = e;
+          });
+        }
+        return out;
+      }
+      function loadState() {
+        var fallback = {
+          settings: sanitizeSettings(null),
+          entries: {},
+          theme: null
+        };
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return {
+            settings: sanitizeSettings(parsed.settings),
+            entries: sanitizeEntries(parsed.entries),
+            theme: parsed.theme === "dark" || parsed.theme === "light" ? parsed.theme : null
+          };
+        } catch (err) {
+          return fallback;
+        }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("השמירה נכשלה — אחסון הדפדפן אינו זמין.");
+        }
+      }
+
+      /* ================= Cycle math ================= */
+      /* A cycle is identified by its label month: with start day 21, the
+         "January 2027 cycle" runs 21 Dec 2026 – 20 Jan 2027. */
+      function cycleRange(labelYear, labelMonth) {
+        var startDay = state.settings.cycleStartDay;
+        var start, end;
+        if (startDay === 1) {
+          start = new Date(labelYear, labelMonth, 1);
+          end = new Date(labelYear, labelMonth + 1, 0);
+        } else {
+          start = new Date(labelYear, labelMonth - 1, startDay);
+          end = new Date(labelYear, labelMonth, startDay - 1);
+        }
+        return { start: start, end: end };
+      }
+      function cycleDates(labelYear, labelMonth) {
+        var range = cycleRange(labelYear, labelMonth);
+        var dates = [];
+        for (var d = range.start; d <= range.end; d = addDays(d, 1)) dates.push(d);
+        return dates;
+      }
+      function currentCycleLabel() {
+        var today = todayDate();
+        var startDay = state.settings.cycleStartDay;
+        if (startDay === 1 || today.getDate() < startDay) {
+          return { year: today.getFullYear(), month: today.getMonth() };
+        }
+        var next = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        return { year: next.getFullYear(), month: next.getMonth() };
+      }
+      function shiftView(delta) {
+        var d = new Date(view.year, view.month + delta, 1);
+        view = { year: d.getFullYear(), month: d.getMonth() };
+      }
+
+      function normFor(date) {
+        var day = date.getDay();
+        if (day >= 0 && day <= 3) return state.settings.sunWedNormMin; /* Sun–Wed */
+        if (day === 4) return state.settings.thuNormMin;              /* Thu */
+        return 0;                                                      /* Fri–Sat */
+      }
+      function defaultStatus(date) { return isWeekendDay(date) ? "weekend" : "worked"; }
+      function getEntry(date) {
+        var stored = state.entries[dateKey(date)];
+        if (stored) return stored;
+        return { entry: "", exit: "", status: defaultStatus(date) };
+      }
+      function isDefaultEntry(date, entry) {
+        return !entry.entry && !entry.exit && entry.status === defaultStatus(date);
+      }
+
+      /*
+       * Compute one day.
+       * - A full-day marking (full / WFH / vacation / holiday / shutdown /
+       *   sick / team) counts as a full standard net day (diff 0).
+       * - A completed worked day: net = max(0, exit - entry - break).
+       * - An unlogged / incomplete past workday counts as missed (diff = -norm),
+       *   which is how an unpaid day off shows up in the balance.
+       * - Today (incomplete) and future empty days are not counted yet.
+       */
+      function computeDay(date, entry, todayKey) {
+        var key = dateKey(date);
+        var norm = normFor(date);
+        var workday = isWorkday(date);
+        var entryMin = timeToMin(entry.entry);
+        var exitMin = timeToMin(entry.exit);
+        var complete = entry.status === "worked" && entryMin !== null && exitMin !== null;
+        var net = 0, diff = null, counted = false;
+
+        if (FULL_DAY_STATUSES[entry.status]) {
+          net = norm;
+          diff = 0;
+          counted = true;
+        } else if (entry.status === "weekend") {
+          net = 0;
+          if (workday && key <= todayKey) { diff = -norm; counted = true; }
+          else if (!workday) { diff = 0; counted = true; }
+        } else if (complete) {
+          var gross = exitMin - entryMin;
+          if (gross < 0) gross += 1440; /* night shift past midnight */
+          net = Math.max(0, gross - state.settings.breakMin);
+          diff = net - norm;
+          counted = true;
+        } else if (workday && key < todayKey) {
+          net = 0;
+          diff = -norm;
+          counted = true;
+        }
+
+        var remaining = workday && key >= todayKey &&
+                        entry.status === "worked" && !complete;
+        return {
+          date: date, key: key, entry: entry, norm: norm, workday: workday,
+          entryMin: entryMin, exitMin: exitMin, complete: complete,
+          net: net, diff: diff, counted: counted, remaining: remaining,
+          pastUnlogged: workday && key < todayKey && entry.status === "worked" &&
+                        entryMin === null && exitMin === null,
+          incomplete: entry.status === "worked" && key < todayKey &&
+                      (entryMin === null) !== (exitMin === null)
+        };
+      }
+
+      function computeCycle() {
+        var todayKey = dateKey(todayDate());
+        var dates = cycleDates(view.year, view.month);
+        var days = dates.map(function (d) { return computeDay(d, getEntry(d), todayKey); });
+
+        var monthlyNorm = 0, logged = 0, balance = 0, remainingCount = 0;
+        var workdayCount = 0, normDueThroughToday = 0, fullDays = 0;
+        var pastUnlogged = 0, incompleteDays = 0, nextRemaining = null;
+        var running = 0;
+
+        days.forEach(function (day) {
+          monthlyNorm += day.norm;
+          if (day.workday) workdayCount++;
+          if (day.key <= todayKey) normDueThroughToday += day.norm;
+          if (day.counted) {
+            logged += day.net;
+            balance += day.diff;
+            running += day.diff;
+          }
+          day.priorBalance = running - (day.counted ? day.diff : 0);
+          day.runningBalance = running;
+          if (day.remaining) {
+            remainingCount++;
+            if (!nextRemaining) nextRemaining = day.date;
+          }
+          if (FULL_DAY_STATUSES[day.entry.status] && day.workday) fullDays++;
+          if (day.pastUnlogged) pastUnlogged++;
+          if (day.incomplete) incompleteDays++;
+        });
+
+        var stillNeeded = monthlyNorm - logged;
+        var requiredAvg = remainingCount > 0 ? Math.max(0, stillNeeded) / remainingCount : null;
+
+        return {
+          days: days, todayKey: todayKey,
+          monthlyNorm: monthlyNorm, logged: logged, balance: balance,
+          remainingCount: remainingCount, workdayCount: workdayCount,
+          normDueThroughToday: normDueThroughToday, fullDays: fullDays,
+          pastUnlogged: pastUnlogged, incompleteDays: incompleteDays,
+          nextRemaining: nextRemaining, stillNeeded: stillNeeded,
+          requiredAvg: requiredAvg
+        };
+      }
+
+      /* ================= Rendering ================= */
+      function statusOptionsHtml(selected) {
+        return STATUSES.map(function (s) {
+          return '<option value="' + s.value + '"' +
+                 (s.value === selected ? " selected" : "") + ">" + s.label + "</option>";
+        }).join("");
+      }
+      var NOW_LABEL = "עכשיו";
+
+      function buildRows() {
+        var dates = cycleDates(view.year, view.month);
+        var todayKey = dateKey(todayDate());
+        var html = dates.map(function (date) {
+          var key = dateKey(date);
+          var entry = getEntry(date);
+          var label = WEEKDAYS[date.getDay()] + ", " + date.getDate() + " ב" +
+                      MONTHS[date.getMonth()] + " " + date.getFullYear();
+          return '' +
+          '<div class="row" data-date="' + key + '">' +
+            '<div class="date-cell">' +
+              '<div class="date-main">' +
+                '<div class="weekday">' + WEEKDAYS[date.getDay()] +
+                  (key === todayKey ? ' <span class="pill">היום</span>' : "") +
+                  ' <span class="pill warn day-flag" hidden></span>' +
+                '</div>' +
+                '<div class="date-sub">' + date.getDate() + " ב" + MONTHS[date.getMonth()] +
+                  " " + date.getFullYear() + '</div>' +
+              '</div>' +
+              '<button class="clear-day" type="button" data-action="clear" ' +
+                'aria-label="ניקוי ' + label + '" title="ניקוי היום">&times;</button>' +
+            '</div>' +
+            '<div class="times">' +
+              '<div class="time-cell">' +
+                '<label for="entry-' + key + '">כניסה</label>' +
+                '<input type="time" id="entry-' + key + '" data-field="entry" value="' + entry.entry + '" ' +
+                  'aria-label="שעת כניסה, ' + label + '" />' +
+                '<button class="now-btn" type="button" data-action="now-entry" ' +
+                  'aria-label="קביעת כניסה לשעה הנוכחית, ' + label + '" title="לשעה הנוכחית">' + NOW_LABEL + '</button>' +
+              '</div>' +
+              '<div class="time-cell">' +
+                '<label for="exit-' + key + '">יציאה</label>' +
+                '<input type="time" id="exit-' + key + '" data-field="exit" value="' + entry.exit + '" ' +
+                  'aria-label="שעת יציאה, ' + label + '" />' +
+                '<button class="now-btn" type="button" data-action="now-exit" ' +
+                  'aria-label="קביעת יציאה לשעה הנוכחית, ' + label + '" title="לשעה הנוכחית">' + NOW_LABEL + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="status-cell">' +
+              '<label for="status-' + key + '">סטטוס</label>' +
+              '<select id="status-' + key + '" data-field="status" aria-label="סטטוס, ' + label + '">' +
+                statusOptionsHtml(entry.status) +
+              '</select>' +
+            '</div>' +
+            '<div class="stats">' +
+              '<div class="stat stat-norm"><span class="stat-label">תקן</span><span class="stat-value"></span></div>' +
+              '<div class="stat stat-net"><span class="stat-label">נטו</span><span class="stat-value"></span></div>' +
+              '<div class="stat stat-diff"><span class="stat-label">הפרש</span><span class="stat-value"></span></div>' +
+              '<div class="stat stat-bal"><span class="stat-label">מאזן</span><span class="stat-value"></span></div>' +
+            '</div>' +
+            '<div class="target-line" aria-live="polite"></div>' +
+          '</div>';
+        }).join("");
+        $("rows").innerHTML = html;
+      }
+
+      function rowElement(key) {
+        return $("rows").querySelector('.row[data-date="' + key + '"]');
+      }
+
+      /* Sync a row's controls (disabled state, tint) with its stored entry. */
+      function syncRowControls(day) {
+        var row = rowElement(day.key);
+        if (!row) return;
+        var status = day.entry.status;
+        var timesDisabled = status !== "worked";
+        row.querySelector('[data-field="entry"]').disabled = timesDisabled;
+        row.querySelector('[data-field="exit"]').disabled = timesDisabled;
+        row.querySelector('[data-action="now-entry"]').disabled = timesDisabled;
+        row.querySelector('[data-action="now-exit"]').disabled = timesDisabled;
+        row.classList.toggle("weekend-row", status === "weekend" || (isWeekendDay(day.date) && status === "worked" && !day.complete && day.entryMin === null));
+        row.classList.toggle("paid-sick", status === "sick");
+        row.classList.toggle("paid-vacation", status === "vacation");
+        row.classList.toggle("paid-team", status === "team");
+        row.classList.toggle("paid-holiday", status === "holiday");
+        row.classList.toggle("paid-full", status === "full");
+        row.classList.toggle("paid-wfh", status === "wfh");
+        row.classList.toggle("paid-shutdown", status === "shutdown");
+        row.classList.toggle("today-row", day.key === dateKey(todayDate()));
+        row.classList.toggle("has-data", !isDefaultEntry(day.date, day.entry));
+        var flag = row.querySelector(".day-flag");
+        if (day.incomplete) { flag.textContent = "חסרה שעה"; flag.hidden = false; }
+        else if (day.pastUnlogged) { flag.textContent = "לא נרשם"; flag.hidden = false; }
+        else flag.hidden = true;
+      }
+
+      function targetLineHtml(day, calc) {
+        if (day.entry.status !== "worked" || day.entryMin === null) return "";
+        var breakMin = state.settings.breakMin;
+        var prior = day.priorBalance;
+        var parts = [];
+        if (day.workday) {
+          var standardExit = day.entryMin + day.norm + breakMin;
+          parts.push("צא עד <strong>" + minToTimeLabel(standardExit) + "</strong> כדי לעמוד בתקן היום (" +
+                     fmtDur(day.norm) + " נטו)");
+          if (prior < 0) {
+            var clearExit = standardExit + Math.abs(prior);
+            if (calc.remainingCount > 1 && calc.requiredAvg !== null && calc.requiredAvg > day.norm) {
+              var paceExit = day.entryMin + breakMin + Math.ceil(calc.requiredAvg);
+              if (paceExit < clearExit) {
+                parts.push("פזר את החוסר וצא ב־<strong>" + minToTimeLabel(paceExit) + "</strong>");
+              }
+            }
+            parts.push("סגור היום את כל המאזן " + '<span dir="ltr">' + fmtDur(prior, true) + "</span>" +
+                       " ביציאה ב־<strong>" + minToTimeLabel(clearExit) + "</strong>");
+          } else if (prior > 0 && prior < day.norm) {
+            var evenExit = day.entryMin + breakMin + (day.norm - prior);
+            parts.push("או צא ב־<strong>" + minToTimeLabel(evenExit) +
+                       "</strong> והישאר בדיוק מאוזן בעזרת העודף " +
+                       '<span dir="ltr">' + fmtDur(prior, true) + "</span>");
+          }
+        } else {
+          if (prior < 0) {
+            var weekendClear = day.entryMin + breakMin + Math.abs(prior);
+            parts.push("עבודה בסוף השבוע היא כולה עודף — צא עד <strong>" + minToTimeLabel(weekendClear) +
+                       "</strong> כדי לסגור את המאזן " +
+                       '<span dir="ltr">' + fmtDur(prior, true) + "</span>");
+          } else {
+            parts.push("עבודה בסוף השבוע: הזמן נטו אחרי הפסקת " + breakMin + " הדקות נספר כעודף");
+          }
+        }
+        if (day.complete) {
+          if (!day.workday) {
+            return "נצבר עודף סוף שבוע של <strong>" + fmtDur(day.net) + "</strong> נטו.";
+          }
+          var verdict = day.diff >= 0
+            ? "התקן הושג (" + '<span dir="ltr">' + fmtDur(day.diff, true) + "</span>). "
+            : "חסרות היום " + fmtDur(Math.abs(day.diff)) + ". ";
+          return verdict + "שעת היציאה לתקן בכניסה ב־" +
+                 '<span dir="ltr">' + day.entry.entry + "</span>" + " היא <strong>" +
+                 minToTimeLabel(day.entryMin + day.norm + breakMin) + "</strong>.";
+        }
+        return parts.join(" · ") + ".";
+      }
+
+      function updateCalculations() {
+        var calc = computeCycle();
+        lastComputed = calc;
+        var range = cycleRange(view.year, view.month);
+
+        $("cycleLabel").textContent = "מחזור " + MONTHS[view.month] + " " + view.year;
+        $("cycleRange").textContent =
+          range.start.getDate() + " ב" + MONTHS[range.start.getMonth()] + " " + range.start.getFullYear() +
+          " – " + range.end.getDate() + " ב" + MONTHS[range.end.getMonth()] + " " + range.end.getFullYear();
+
+        /* KPI 1: monthly norm */
+        $("kpiNorm").textContent = fmtDur(calc.monthlyNorm);
+        $("kpiNormSub").textContent = calc.workdayCount + " ימי עבודה · " + fmtDecimalHours(calc.monthlyNorm);
+
+        /* KPI 2: hours logged */
+        $("kpiLogged").textContent = fmtDur(calc.logged);
+        var pct = calc.monthlyNorm > 0 ? Math.round((calc.logged / calc.monthlyNorm) * 100) : 0;
+        $("kpiLoggedSub").textContent = pct + "% מהתקן" +
+          (calc.fullDays > 0
+            ? " · כולל " + (calc.fullDays === 1 ? "יום אחד שנספר כיום מלא"
+                                                : calc.fullDays + " ימים שנספרו כיום מלא")
+            : "");
+
+        /* KPI 3: cumulative balance */
+        var balanceCard = $("kpiBalanceCard");
+        balanceCard.classList.toggle("pos", calc.balance >= 0);
+        balanceCard.classList.toggle("neg", calc.balance < 0);
+        $("kpiBalance").textContent = fmtDur(calc.balance, true);
+        $("kpiBalanceSub").textContent =
+          calc.balance < 0 ? fmtDur(Math.abs(calc.balance)) + " להשלים" :
+          calc.balance > 0 ? "מקדים את התקן" : "בדיוק במסלול";
+
+        /* KPI 4: remaining workdays */
+        $("kpiRemaining").textContent = String(calc.remainingCount);
+        $("kpiRemainingSub").textContent = calc.nextRemaining
+          ? "הבא: " + formatDateShort(calc.nextRemaining)
+          : "לא נותרו ימי עבודה במחזור";
+
+        /* KPI 5: required average per remaining day */
+        if (calc.requiredAvg === null) {
+          $("kpiRequired").textContent = "—";
+          $("kpiRequiredSub").textContent = calc.stillNeeded > 0
+            ? "חסרות " + fmtDur(calc.stillNeeded) + ", לא נותרו ימים"
+            : "התקן כוסה";
+        } else if (calc.requiredAvg <= 0) {
+          $("kpiRequired").textContent = "0:00";
+          $("kpiRequiredSub").textContent = "התקן כבר כוסה — הימים שנותרו הם בונוס";
+        } else {
+          var requiredNet = Math.ceil(calc.requiredAvg);
+          $("kpiRequired").textContent = fmtDur(requiredNet);
+          $("kpiRequiredSub").textContent = "נטו · שהייה " + fmtDur(requiredNet + state.settings.breakMin) +
+            " ברוטו כולל הפסקת " + state.settings.breakMin + " דק׳";
+        }
+
+        /* Progress bar */
+        var fillPct = calc.monthlyNorm > 0 ? Math.min(100, (calc.logged / calc.monthlyNorm) * 100) : 0;
+        var duePct = calc.monthlyNorm > 0 ? Math.min(100, (calc.normDueThroughToday / calc.monthlyNorm) * 100) : 0;
+        var fill = $("progressFill");
+        fill.style.width = fillPct + "%";
+        fill.classList.toggle("behind", calc.balance < 0);
+        $("dueMarker").style.insetInlineStart = "calc(" + duePct + "% - 1px)";
+        $("progressTrack").setAttribute("aria-valuenow", String(Math.round(fillPct)));
+        $("progressText").innerHTML = "<strong>" + fmtDur(calc.logged) + "</strong> מתוך " +
+          fmtDur(calc.monthlyNorm) + " נטו נרשמו (" + pct + "%)";
+        $("progressDue").textContent = "הסמן: התקן המגיע עד היום (" + fmtDur(calc.normDueThroughToday) + ")";
+
+        /* Helper strip */
+        var notes = [];
+        if (calc.incompleteDays > 0) {
+          notes.push(calc.incompleteDays === 1
+            ? "<strong>יום אחד שעבר חסר שעת כניסה או יציאה</strong> ונספר כחסר עד להשלמה."
+            : "<strong>" + calc.incompleteDays + " ימים שעברו חסרים שעת כניסה או יציאה</strong> ונספרים כחסרים עד להשלמה.");
+        }
+        if (calc.pastUnlogged > 0) {
+          notes.push(calc.pastUnlogged === 1
+            ? "<strong>יום עבודה אחד שעבר לא נרשם</strong> ונספר כחסר — השלם את השעות או סמן אותו כיום מלא, חופש, חג או יום השבתה כדי לתקן את המאזן."
+            : "<strong>" + calc.pastUnlogged + " ימי עבודה שעברו לא נרשמו</strong> ונספרים כחסרים — השלם את השעות או סמן אותם כיום מלא, חופש, חג או יום השבתה כדי לתקן את המאזן.");
+        }
+        if (calc.balance < 0 && calc.remainingCount > 0 && calc.requiredAvg !== null) {
+          var extraPerDay = Math.ceil(calc.requiredAvg) - Math.round(
+            (calc.days.filter(function (d) { return d.remaining; })
+              .reduce(function (sum, d) { return sum + d.norm; }, 0)) / calc.remainingCount);
+          notes.push("אתה בפיגור של <strong>" + fmtDur(Math.abs(calc.balance)) + "</strong>. " +
+            (extraPerDay > 0
+              ? "הישארות של כ־<strong>" + fmtDur(extraPerDay) + " נוספות בכל יום שנותר</strong> (" +
+                fmtDur(Math.ceil(calc.requiredAvg)) + " נטו) תסיים את המחזור מאוזן."
+              : "עמידה בתקן הרגיל בימים שנותרו תסיים את המחזור מאוזן."));
+        } else if (calc.balance > 0) {
+          notes.push("אתה מקדים ב־<strong>" + fmtDur(calc.balance) + "</strong> — העודף יכסה חלק מיום קצר בעתיד.");
+        } else if (calc.balance === 0 && calc.pastUnlogged === 0 && calc.incompleteDays === 0) {
+          notes.push("המאזן <strong>מאוזן בדיוק</strong>. עמוד בתקן היומי והוא יישאר כך.");
+        }
+        var helper = $("helper");
+        helper.innerHTML = notes.join(" ");
+        helper.classList.toggle("warn", calc.incompleteDays > 0 || calc.pastUnlogged > 0);
+
+        /* Per-row computed cells */
+        calc.days.forEach(function (day) {
+          syncRowControls(day);
+          var row = rowElement(day.key);
+          if (!row) return;
+          var normCell = row.querySelector(".stat-norm");
+          var netCell = row.querySelector(".stat-net");
+          var diffCell = row.querySelector(".stat-diff");
+          var balCell = row.querySelector(".stat-bal");
+          normCell.querySelector(".stat-value").textContent = day.workday ? fmtDur(day.norm) : "0:00";
+          normCell.classList.toggle("muted", !day.workday);
+          netCell.querySelector(".stat-value").textContent =
+            day.counted || day.complete ? fmtDur(day.net) : "—";
+          netCell.classList.toggle("muted", !(day.counted || day.complete));
+          diffCell.querySelector(".stat-value").textContent =
+            day.diff === null ? "—" : fmtDur(day.diff, true);
+          diffCell.classList.toggle("diff-pos", day.diff !== null && day.diff > 0);
+          diffCell.classList.toggle("diff-neg", day.diff !== null && day.diff < 0);
+          diffCell.classList.toggle("muted", day.diff === null || day.diff === 0);
+          balCell.querySelector(".stat-value").textContent = fmtDur(day.runningBalance, true);
+          balCell.classList.toggle("bal-pos", day.runningBalance > 0);
+          balCell.classList.toggle("bal-neg", day.runningBalance < 0);
+          balCell.classList.toggle("muted", day.runningBalance === 0);
+          var target = row.querySelector(".target-line");
+          var targetHtml = targetLineHtml(day, calc);
+          target.innerHTML = targetHtml;
+          target.classList.toggle("show", targetHtml !== "");
+        });
+
+        /* Footer rules summary */
+        $("footerNote").textContent =
+          "הכללים: ראשון–רביעי " + fmtDur(state.settings.sunWedNormMin) + " נטו, חמישי " +
+          fmtDur(state.settings.thuNormMin) + " נטו (" +
+          fmtDur(4 * state.settings.sunWedNormMin + state.settings.thuNormMin) +
+          " בשבוע). הפסקה של " + state.settings.breakMin +
+          " דקות מופחתת מכל יום עבודה, כך שיום תקני פירושו שהייה של " +
+          fmtDur(state.settings.sunWedNormMin + state.settings.breakMin) + " ברוטו (חמישי " +
+          fmtDur(state.settings.thuNormMin + state.settings.breakMin) +
+          "). יום מלא, עבודה מהבית, חופש, חג, יום השבתה, יום מחלה ויום צוות נספרים כולם כיום תקני מלא — ההבדל הוא רק בסימון. הנתונים נשמרים בדפדפן זה בלבד — השתמש בהגדרות ונתונים כדי לייצא גיבוי.";
+
+        $("weeklyNote").innerHTML = "שבוע תקני: <strong>" +
+          fmtDur(4 * state.settings.sunWedNormMin + state.settings.thuNormMin) + " נטו</strong> (" +
+          fmtDecimalHours(4 * state.settings.sunWedNormMin + state.settings.thuNormMin) +
+          "), ראשון–חמישי. שישי ושבת דורשים 0 שעות.";
+      }
+
+      function renderAll() {
+        buildRows();
+        updateCalculations();
+      }
+
+      /* ================= Editing entries ================= */
+      function setEntry(date, patch) {
+        var key = dateKey(date);
+        var current = getEntry(date);
+        var next = {
+          entry: patch.entry !== undefined ? patch.entry : current.entry,
+          exit: patch.exit !== undefined ? patch.exit : current.exit,
+          status: patch.status !== undefined ? patch.status : current.status
+        };
+        if (isDefaultEntry(date, next)) delete state.entries[key];
+        else state.entries[key] = next;
+        saveState();
+        updateCalculations();
+      }
+
+      $("rows").addEventListener("input", function (event) {
+        var field = event.target.getAttribute("data-field");
+        if (field !== "entry" && field !== "exit") return;
+        /* Live-update as soon as a complete time is present (target exit helper). */
+        if (timeToMin(event.target.value) === null) return;
+        var row = event.target.closest(".row");
+        var patch = {};
+        patch[field] = event.target.value;
+        setEntry(parseKey(row.getAttribute("data-date")), patch);
+      });
+      $("rows").addEventListener("change", function (event) {
+        var field = event.target.getAttribute("data-field");
+        if (!field) return;
+        var row = event.target.closest(".row");
+        var date = parseKey(row.getAttribute("data-date"));
+        var patch = {};
+        if (field === "status") {
+          patch.status = event.target.value;
+        } else {
+          patch[field] = timeToMin(event.target.value) === null ? "" : event.target.value;
+          event.target.value = patch[field];
+        }
+        setEntry(date, patch);
+      });
+      $("rows").addEventListener("click", function (event) {
+        var button = event.target.closest("[data-action]");
+        if (!button || button.disabled) return;
+        var row = button.closest(".row");
+        var date = parseKey(row.getAttribute("data-date"));
+        var action = button.getAttribute("data-action");
+        if (action === "clear") {
+          delete state.entries[dateKey(date)];
+          saveState();
+          row.querySelector('[data-field="entry"]').value = "";
+          row.querySelector('[data-field="exit"]').value = "";
+          row.querySelector('[data-field="status"]').value = defaultStatus(date);
+          updateCalculations();
+          showToast(formatDateShort(date) + " נוקה.");
+        } else if (action === "now-entry" || action === "now-exit") {
+          var now = new Date();
+          var value = pad(now.getHours()) + ":" + pad(now.getMinutes());
+          var field = action === "now-entry" ? "entry" : "exit";
+          row.querySelector('[data-field="' + field + '"]').value = value;
+          var patch = { status: "worked" };
+          patch[field] = value;
+          row.querySelector('[data-field="status"]').value = "worked";
+          setEntry(date, patch);
+        }
+      });
+
+      /* ================= Navigation ================= */
+      $("prevCycle").addEventListener("click", function () { shiftView(-1); renderAll(); });
+      $("nextCycle").addEventListener("click", function () { shiftView(1); renderAll(); });
+      $("todayBtn").addEventListener("click", function () {
+        view = currentCycleLabel();
+        renderAll();
+        var row = rowElement(dateKey(todayDate()));
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          row.classList.remove("flash");
+          void row.offsetWidth; /* restart the animation */
+          row.classList.add("flash");
+          var entryInput = row.querySelector('[data-field="entry"]');
+          if (entryInput && !entryInput.disabled && !entryInput.value) {
+            setTimeout(function () { entryInput.focus({ preventScroll: true }); }, 450);
+          }
+        }
+      });
+
+      /* ================= Theme ================= */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        $("themeIconMoon").style.display = theme === "dark" ? "none" : "";
+        $("themeIconSun").style.display = theme === "dark" ? "" : "none";
+      }
+      function initialTheme() {
+        if (state.theme) return state.theme;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark" : "light";
+      }
+      $("themeBtn").addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        state.theme = next;
+        saveState();
+        applyTheme(next);
+      });
+
+      /* ================= Settings ================= */
+      function fillSettingsInputs() {
+        $("setSunWed").value = fmtDur(state.settings.sunWedNormMin);
+        $("setThu").value = fmtDur(state.settings.thuNormMin);
+        $("setBreak").value = state.settings.breakMin;
+        $("setStartDay").value = state.settings.cycleStartDay;
+      }
+      $("settingsBtn").addEventListener("click", function () {
+        var panel = $("settingsPanel");
+        var opening = panel.hidden;
+        panel.hidden = !opening;
+        $("settingsBtn").setAttribute("aria-expanded", String(opening));
+        if (opening) fillSettingsInputs();
+      });
+      function bindDurationSetting(id, key, label) {
+        $(id).addEventListener("change", function () {
+          var minutes = parseDurationInput(this.value);
+          if (minutes === null || minutes < 0 || minutes > 1440) {
+            showToast(label + " חייב להיות בפורמט כמו 8:36 או 8.6.");
+            this.value = fmtDur(state.settings[key]);
+            return;
+          }
+          state.settings[key] = minutes;
+          this.value = fmtDur(minutes);
+          saveState();
+          updateCalculations();
+        });
+      }
+      bindDurationSetting("setSunWed", "sunWedNormMin", "תקן ראשון–רביעי");
+      bindDurationSetting("setThu", "thuNormMin", "תקן יום חמישי");
+      $("setBreak").addEventListener("change", function () {
+        var value = parseInt(this.value, 10);
+        if (!isFinite(value) || value < 0 || value > 240) {
+          showToast("ההפסקה חייבת להיות בין 0 ל־240 דקות.");
+          this.value = state.settings.breakMin;
+          return;
+        }
+        state.settings.breakMin = value;
+        saveState();
+        updateCalculations();
+      });
+      $("setStartDay").addEventListener("change", function () {
+        var value = parseInt(this.value, 10);
+        if (!isFinite(value) || value < 1 || value > 28) {
+          showToast("יום תחילת המחזור חייב להיות בין 1 ל־28.");
+          this.value = state.settings.cycleStartDay;
+          return;
+        }
+        state.settings.cycleStartDay = value;
+        saveState();
+        renderAll(); /* the dates in the cycle change */
+        showToast("המחזור מתחיל כעת ביום " + value + ".");
+      });
+      $("resetSettings").addEventListener("click", function () {
+        state.settings = sanitizeSettings(null);
+        saveState();
+        fillSettingsInputs();
+        renderAll();
+        showToast("ההגדרות אופסו לברירת המחדל.");
+      });
+
+      /* ================= Export / import ================= */
+      function download(filename, content, mimeType) {
+        var blob = new Blob([content], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+      function statusLabel(value) {
+        var found = STATUSES.filter(function (s) { return s.value === value; })[0];
+        return found ? found.label : value;
+      }
+      $("exportJson").addEventListener("click", function () {
+        var payload = {
+          app: "work-hours-tracker",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          entries: state.entries
+        };
+        download("work-hours-backup-" + dateKey(todayDate()) + ".json",
+                 JSON.stringify(payload, null, 2), "application/json");
+        showToast("גיבוי ה־JSON הורד.");
+      });
+      $("exportCsv").addEventListener("click", function () {
+        var calc = lastComputed || computeCycle();
+        var lines = ["תאריך,יום,סטטוס,כניסה,יציאה,תקן,נטו,הפרש,מאזן"];
+        calc.days.forEach(function (day) {
+          lines.push([
+            day.key,
+            WEEKDAYS[day.date.getDay()],
+            '"' + statusLabel(day.entry.status) + '"',
+            day.entry.entry,
+            day.entry.exit,
+            fmtDur(day.norm),
+            day.counted || day.complete ? fmtDur(day.net) : "",
+            day.diff === null ? "" : fmtDur(day.diff, true),
+            fmtDur(day.runningBalance, true)
+          ].join(","));
+        });
+        download("work-hours-" + view.year + "-" + pad(view.month + 1) + "-cycle.csv",
+                 "\uFEFF" + lines.join("\n") + "\n", "text/csv");
+        showToast("קובץ ה־CSV של המחזור הורד.");
+      });
+
+      function parseCsv(text) {
+        var rows = [], row = [], cell = "", inQuotes = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') { cell += '"'; i++; }
+              else inQuotes = false;
+            } else cell += ch;
+          } else if (ch === '"') inQuotes = true;
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell); cell = "";
+            if (row.length > 1 || row[0] !== "") rows.push(row);
+            row = [];
+          } else cell += ch;
+        }
+        row.push(cell);
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        return rows;
+      }
+      function statusFromText(text) {
+        var t = String(text || "").trim().toLowerCase();
+        if (t === "wfh" || t.indexOf("work from home") === 0 ||
+            t.indexOf("מהבית") !== -1) return "wfh";
+        if (t.indexOf("full") === 0 || t.indexOf("יום מלא") !== -1) return "full";
+        if (t.indexOf("shutdown") === 0 || t.indexOf("השבתה") !== -1) return "shutdown";
+        if (t === "worked" || t === "work" || t.indexOf("עבד") !== -1 ||
+            t.indexOf("יום עבודה") === 0) return "worked";
+        if (t.indexOf("sick") === 0 || t.indexOf("מחלה") !== -1) return "sick";
+        if (t.indexOf("vacation") === 0 || t.indexOf("annual") === 0 ||
+            t.indexOf("חופש") !== -1) return "vacation";
+        if (t.indexOf("team") === 0 || t.indexOf("fun") === 0 ||
+            t.indexOf("צוות") !== -1 || t.indexOf("כיף") !== -1) return "team";
+        if (t.indexOf("holiday") === 0 || t.indexOf("חג") !== -1) return "holiday";
+        if (t.indexOf("weekend") === 0 || t.indexOf("סוף") !== -1 ||
+            t.indexOf("שבת") !== -1) return "weekend";
+        return null;
+      }
+      function importCsv(text) {
+        var rows = parseCsv(text);
+        if (rows.length < 2) throw new Error("בקובץ ה־CSV אין שורות נתונים.");
+        var header = rows[0].map(function (h) { return h.replace(/^\uFEFF/, "").trim().toLowerCase(); });
+        function col(names) {
+          for (var i = 0; i < names.length; i++) {
+            var at = header.indexOf(names[i]);
+            if (at !== -1) return at;
+          }
+          return -1;
+        }
+        var idx = {
+          date: col(["date", "תאריך"]),
+          status: col(["status", "סטטוס", "מצב"]),
+          entry: col(["entry", "כניסה"]),
+          exit: col(["exit", "יציאה"])
+        };
+        if (idx.date === -1) throw new Error("בקובץ ה־CSV חסרה עמודת תאריך.");
+        var imported = 0;
+        for (var r = 1; r < rows.length; r++) {
+          var cells = rows[r];
+          var key = (cells[idx.date] || "").trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || dateKey(parseKey(key)) !== key) continue;
+          var status = idx.status >= 0 ? statusFromText(cells[idx.status]) : null;
+          var entryTime = idx.entry >= 0 ? (cells[idx.entry] || "").trim() : "";
+          var exitTime = idx.exit >= 0 ? (cells[idx.exit] || "").trim() : "";
+          if (!status && !entryTime && !exitTime) continue; /* skip blank rows */
+          var date = parseKey(key);
+          var merged = sanitizeEntry({
+            entry: entryTime,
+            exit: exitTime,
+            status: status || defaultStatus(date)
+          });
+          if (isDefaultEntry(date, merged)) delete state.entries[key];
+          else state.entries[key] = merged;
+          imported++;
+        }
+        if (imported === 0) throw new Error("לא נמצאו שורות תקינות בקובץ ה־CSV.");
+        saveState();
+        renderAll();
+        showToast(imported === 1 ? "יובא יום אחד מקובץ ה־CSV." : "יובאו " + imported + " ימים מקובץ ה־CSV.");
+      }
+      function importJson(text) {
+        var parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object" || !parsed.entries) {
+          throw new Error("קובץ ה־JSON הזה אינו גיבוי של מעקב שעות העבודה.");
+        }
+        var entries = sanitizeEntries(parsed.entries);
+        var settings = sanitizeSettings(parsed.settings);
+        var count = Object.keys(entries).length;
+        openModal(
+          "להחליף את הנתונים הנוכחיים?",
+          "הגיבוי מכיל " + (count === 1 ? "יום אחד שנרשם" : count + " ימים שנרשמו") +
+          " וכן את ההגדרות שלו. הייבוא יחליף את כל מה שנמצא כעת במעקב.",
+          "החלפה וייבוא",
+          function () {
+            state.entries = entries;
+            state.settings = settings;
+            saveState();
+            fillSettingsInputs();
+            view = currentCycleLabel();
+            renderAll();
+            showToast("הגיבוי יובא (" + count + " ימים).");
+          }
+        );
+      }
+      $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+      $("importFile").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var text = String(reader.result || "");
+            if (/\.csv$/i.test(file.name) || text.trim().charAt(0) !== "{") importCsv(text);
+            else importJson(text);
+          } catch (err) {
+            showToast("הייבוא נכשל: " + err.message);
+          }
+        };
+        reader.onerror = function () { showToast("לא ניתן לקרוא את הקובץ."); };
+        reader.readAsText(file);
+      });
+      $("clearData").addEventListener("click", function () {
+        openModal(
+          "למחוק את כל הנתונים?",
+          "כל הימים שנרשמו וההגדרות יימחקו מהדפדפן הזה. אם ייתכן שתרצה אותם בחזרה, ייצא קודם גיבוי JSON.",
+          "מחיקת הכול",
+          function () {
+            state.entries = {};
+            state.settings = sanitizeSettings(null);
+            saveState();
+            fillSettingsInputs();
+            view = currentCycleLabel();
+            renderAll();
+            showToast("כל הנתונים נמחקו.");
+          }
+        );
+      });
+
+      /* ================= Toast & modal ================= */
+      var toastTimer = null;
+      function showToast(message) {
+        var toast = $("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+      }
+      function openModal(title, text, confirmLabel, callback) {
+        $("modalTitle").textContent = title;
+        $("modalText").textContent = text;
+        $("modalConfirm").textContent = confirmLabel;
+        modalCallback = callback;
+        $("modalBackdrop").classList.add("show");
+        $("modalCancel").focus();
+      }
+      function closeModal() {
+        $("modalBackdrop").classList.remove("show");
+        modalCallback = null;
+      }
+      $("modalCancel").addEventListener("click", closeModal);
+      $("modalConfirm").addEventListener("click", function () {
+        var callback = modalCallback;
+        closeModal();
+        if (callback) callback();
+      });
+      $("modalBackdrop").addEventListener("click", function (event) {
+        if (event.target === this) closeModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeModal();
+      });
+
+      /* ================= Init ================= */
+      applyTheme(initialTheme());
+      fillSettingsInputs();
+      renderAll();
+    </script>
+      <script>
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      }
+    </script>
+</body>
+</html>
